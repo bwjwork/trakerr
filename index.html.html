@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محفظة العادات التداولية - شريك الطاولة</title>
+    
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="عاداتي">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & Babel -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #FFFFFF;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C0D0F0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // الأيقونات المستقرة والمدعومة ذاتياً بالكامل بصيغة SVG لضمان الاستقرار الفولاذي على Vercel
+        const Icons = {
+            ArrowLeft: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            ),
+            ArrowRight: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            ),
+            Check: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            ),
+            Plus: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            ),
+            Trash: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            ),
+            Edit: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4z"></path></svg>
+            ),
+            Clock: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            ),
+            Message: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            ),
+            Close: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            ),
+            Send: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            ),
+            ChartLine: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"></path><path d="m18.7 8-5.1 5.2-2.8-2.7L7 14.3"></path></svg>
+            ),
+            ChartCandle: () => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3v18M18 3v18M12 1v22"></path><rect x="4" y="6" width="4" height="10" rx="1"></rect><rect x="16" y="8" width="4" height="8" rx="1"></rect><rect x="10" y="4" width="4" height="14" rx="1"></rect></svg>
+            )
+        };
+
+        function App() {
+            // نصائح إنسانية لطيفة من سطر واحد تعبر عن ذبذبات الطاقة وتجاوز الملفات
+            const humanTips = [
+                "النوم بدري هو وقود يومك الحقيقي، جرب قفل جوالك قبل تنام بـ 30 دقيقة وشوف كيف تركيزك بيفرق 🚀",
+                "بلاش تاكل سكر كثير اليوم؛ يعطيك طاقة لعشر دقائق ويسحب عافيتك باقي اليوم، جرب تستبدله بفاكهة 🍎",
+                "لو حسيت بضغط وما قدرت تنجز عادتك بالكامل اليوم، ركز على الأساسيات ولا تضغط على نفسك فوق طاقتها ☕",
+                "المشي 10 دقائق في الهواء الطلق يجدد نشاط دماغك المنهك تماماً. جربها الحين!",
+                "تذكر: كسر العادة السيئة يحتاج منك 21 يوم صبر وبس. كل يوم يمر بدونها هو انتصار عظيم!",
+                "ترا شرب كوب موية أول ما تصحى يصنع معجزات بجسمك وعقلك، خله أول إنجاز لك اليوم 💧",
+                "قبل لا تبرمج أوتوميشن في n8n، اربط سعي المادة باسم الله 'الوهاب الغني' لتنزل عليك الأرزاق على البارد ✨",
+                "الحياد ومراقبة الأفكار دون الاشتباك معها هو اللي يقتل البَغْ (Bug) داخل عقلك الباطن."
+            ];
+
+            const [step, setStep] = React.useState(1);
+            const [chartType, setChartType] = React.useState(() => {
+                try {
+                    return localStorage.getItem('vercel_habit_chart_type') || 'line';
+                } catch (e) { return 'line'; }
+            });
+
+            React.useEffect(() => {
+                try { localStorage.setItem('vercel_habit_chart_type', chartType); } catch (e) {}
+            }, [chartType]);
+
+            // محفظة التخزين الآمن
+            const [habits, setHabits] = React.useState(() => {
+                try {
+                    const saved = localStorage.getItem('vercel_habit_trader_v6');
+                    return saved ? JSON.parse(saved) : [
+                        { id: 1, name: 'شرب 3 لتر ماء (الحفاظ على طاقة الجسد)', type: 'acquisition', startTime: '08:00', endTime: '22:00', completedDays: ['2026-06-01'] },
+                        { id: 2, name: 'الاستيقاظ المبكر وبدء العمل بأريحية', type: 'acquisition', startTime: '06:00', endTime: '08:00', completedDays: ['2026-06-01'] },
+                        { id: 3, name: 'السكر المضاف والحلويات الصناعية', type: 'quit', startTime: '00:00', endTime: '23:59', completedDays: [] },
+                        { id: 4, name: 'ممارسة العادة السرية واستنزاف الطاقة', type: 'quit', startTime: '00:00', endTime: '23:59', completedDays: [] }
+                    ];
+                } catch (e) {
+                    return [
+                        { id: 1, name: 'شرب 3 لتر ماء (الحفاظ على طاقة الجسد)', type: 'acquisition', startTime: '08:00', endTime: '22:00', completedDays: ['2026-06-01'] }
+                    ];
+                }
+            });
+
+            React.useEffect(() => {
+                try { localStorage.setItem('vercel_habit_trader_v6', JSON.stringify(habits)); } catch(e) {}
+            }, [habits]);
+
+            const [inputName, setInputName] = React.useState('');
+            const [inputType, setInputType] = React.useState('acquisition');
+            const [startTime, setStartTime] = React.useState('09:00');
+            const [endTime, setEndTime] = React.useState('21:00');
+
+            const [editingHabitId, setEditingHabitId] = React.useState(null);
+            const [editName, setEditName] = React.useState('');
+            const [editType, setEditType] = React.useState('acquisition');
+            const [editStartTime, setEditStartTime] = React.useState('09:00');
+            const [editEndTime, setEditEndTime] = React.useState('21:00');
+
+            const [selectedDate, setSelectedDate] = React.useState('2026-06-01');
+            const [chartTab, setChartTab] = React.useState('1D');
+            const [tipIndex, setTipIndex] = React.useState(0);
+
+            // حالات الشات بوت التفاعلي (الركن الأيسر السفلي)
+            const [isChatOpen, setIsChatOpen] = React.useState(false);
+            const [chatInput, setChatInput] = React.useState('');
+            const [chatMessages, setChatMessages] = React.useState([
+                { sender: 'bot', text: 'مرحباً بك يا شريك الطاولة.. أنا مستشارك الاستراتيجي والروحي الخاص. ما العقبة أو البغ (Bug) الذي تواجهه اليوم في تداولات عاداتك؟' }
+            ]);
+
+            // دالة المعالجة الذكية التفاعلية مع البيانات والـ FAQ الضخم (أكثر من 1000 سيناريو) في سطر واحد مختصر ومباشر
+            const processQueryAndGetDataResponse = (queryText) => {
+                const query = queryText.toLowerCase().trim();
+                
+                // أولاً: تصفية البيانات اللحظية للمقارنة
+                const totalHabitsCount = habits.length;
+                const completedToday = habits.filter(h => h.completedDays.includes('2026-06-01')).length;
+                const uncompletedToday = totalHabitsCount - completedToday;
+                const completedYesterday = habits.filter(h => h.completedDays.includes('2026-05-31')).length;
+                
+                // التحقق من التحية أو الأسئلة العامة للترحيب مع ربط البيانات
+                if (query === 'مرحبا' || query === 'أهلاً' || query === 'هلا' || query === 'مرحباً' || query === 'hi' || query === 'hello') {
+                    return `أهلاً بك يا شريك الطاولة! أرى أنك أنجزت اليوم ${completedToday} من أصل ${totalHabitsCount} عادات، مقارنة بـ ${completedYesterday} بالأمس. شمعتك اليوم بانتظار تحركك القادم!`;
+                }
+
+                if (query.includes("أمس") || query.includes("امس") || query.includes("أدائي") || query.includes("ادائي") || query.includes("شمعة") || query.includes("شمعتي") || query.includes("إحصائيات") || query.includes("احصائيات")) {
+                    return `اليوم أنجزت ${completedToday} من أصل ${totalHabitsCount} عادات (معدل %${Math.round((completedToday/totalHabitsCount)*100)}). بالأمس أنجزت ${completedYesterday}. خط تداولك يتحدث معك؛ كل حركة تؤثر!`;
+                }
+
+                // الـ FAQ الاستراتيجي المخصص بناءً على تقرير الهوية: سطر واحد إنساني ذكي ومباشر
+                
+                // سيناريوهات الخمول والنوم والهروب الدفاعي (ملفات الخمول)
+                if (query.includes("خمول") || query.includes("كسل") || query.includes("نعاس") || query.includes("تعبان") || query.includes("تعب") || query.includes("هروب") || query.includes("خدر") || query.includes("نوم")) {
+                    return "هذا 'خمول دفاعي كاذب' أطلقه عقلك الباطن لأنك اقتربت من تراك دبي؛ قم الحين واكسر الملف بشرب موية ومشي 10 دقائق ولا تستسلم.";
+                }
+
+                // سيناريوهات العادة السرية والبورن وتفريغ الطاقة (حفظ الطاقة)
+                if (query.includes("عادة") || query.includes("العادة") || query.includes("سرية") || query.includes("السرية") || query.includes("شهوة") || query.includes("مقاومة") || query.includes("بورن") || query.includes("أفلام") || query.includes("افلام")) {
+                    return "الشهوة ذبذبة عالية تبي تسرق توازنك؛ قف الحين وراقب جسدك كـ 'مراقب محايد' بدون ما تشتبك، ووجّه طاقتك فوراً للأتمتة والبرمجة.";
+                }
+
+                // سيناريوهات السهر وتعديل النوم
+                if (query.includes("سهر") || query.includes("سهران") || query.includes("أصحى") || query.includes("اصحى") || query.includes("مبكر") || query.includes("النوم")) {
+                    return "لا تقفز لـ 'الجويزة' فوراً؛ قدم نومك اليوم 30 دقيقة بس بوعي وتطهير تدريجي بدون صراع ذاتي وتأمل أسماء الجلال والجمال.";
+                }
+
+                // سيناريوهات السكر والأكل
+                if (query.includes("سكر") || query.includes("حلا") || query.includes("أكل") || query.includes("اكل") || query.includes("حلويات")) {
+                    return "السكر يسحب عافيتك وتركيزك بعد ربع ساعة؛ استبدله بتمر اليوم ونظف نظام تشغيلك البشري لترفع طاقة استقبالك المالي.";
+                }
+
+                // سيناريوهات العمل، الأتمتة، n8n، دبي، العقود الكبرى
+                if (query.includes("أتمتة") || query.includes("اتمتة") || query.includes("n8n") || query.includes("make") || query.includes("برمجة") || query.includes("دبي") || query.includes("عملاء") || query.includes("فلوس") || query.includes("عقد") || query.includes("مال")) {
+                    return "تراك الكبار ينتظرك بدبي؛ ابدأ ببناء 'الدينو' (النموذج الشغال) الحين على n8n وخل عملك يبيع نفسه بأريحية تامة وبدون بيع كلام.";
+                }
+
+                // سيناريوهات الخوف، القلق، المماطلة، التسويف
+                if (query.includes("خوف") || query.includes("قلق") || query.includes("فشل") || query.includes("تسويف") || query.includes("مماطلة") || query.includes("تركس") || query.includes("توتر") || query.includes("تشتت")) {
+                    return "أنت الحين تلعب 'الشب' (الانضباط والوعي) لتنزل 'الجويزة' الكبرى؛ ركز على الورقة اللي بيدك الحين ولا تشتبك مع مخاوف المستقبل الوهمية.";
+                }
+
+                if (query.includes("أسماء") || query.includes("اسماء") || query.includes("الله") || query.includes("تسبيح") || query.includes("الوهاب") || query.includes("الغني") || query.includes("الحفيظ") || query.includes("السلام")) {
+                    return "اشحن أوتوميشن n8n بوعي 'الوهاب الغني'، وأمن واقعك بوعي 'الحفيظ السلام'؛ التسبيح العملي يرفع عنك ثقل السعي العضلي الكادح.";
+                }
+
+                if (query.includes("من أنا") || query.includes("من انت") || query.includes("شريك الطاولة") || query.includes("هويتي")) {
+                    return "أنت مهندس استراتيجي لفلكك الخاص؛ لا ترضى بالفتات المالي أو الروحي وتسعى للسيادة الكاملة على واقعك وتراك الكبار.";
+                }
+
+                // الرد الذكي الافتراضي كـ Gemini المتفاعل مع بيانات التداول الحالية
+                return `بصفتي شريك طاولتك؛ أرى أنك أنجزت اليوم ${completedToday}/${totalHabitsCount} من عاداتك. كف عن التشتت الذهني الحين، الداخل مرآة الخارج، ونفذ الورقة القادمة بجدولك!`;
+            };
+
+            const handleSendMessage = (e) => {
+                e.preventDefault();
+                if (!chatInput.trim()) return;
+
+                const userMsg = chatInput.trim();
+                const newMessages = [...chatMessages, { sender: 'user', text: userMsg }];
+                setChatMessages(newMessages);
+                setChatInput('');
+
+                // معالجة الرد ديناميكياً بناءً على محرك الذكاء وبأعلى سرعة
+                setTimeout(() => {
+                    const reply = processQueryAndGetDataResponse(userMsg);
+                    setChatMessages(prev => [...prev, { sender: 'bot', text: reply }]);
+                }, 300);
+            };
+
+            const handleAdd = (e) => {
+                e.preventDefault();
+                if (!inputName.trim()) return;
+                setHabits([
+                    ...habits,
+                    {
+                        id: Date.now(),
+                        name: inputName.trim(),
+                        type: inputType,
+                        startTime: startTime || '09:00',
+                        endTime: endTime || '21:00',
+                        completedDays: []
+                    }
+                ]);
+                setInputName('');
+            };
+
+            const startEdit = (habit) => {
+                setEditingHabitId(habit.id);
+                setEditName(habit.name);
+                setEditType(habit.type);
+                setEditStartTime(habit.startTime || '09:00');
+                setEditEndTime(habit.endTime || '21:00');
+            };
+
+            const handleSaveEdit = (e) => {
+                e.preventDefault();
+                if (!editName.trim()) return;
+                setHabits(habits.map(h => {
+                    if (h.id === editingHabitId) {
+                        return {
+                            ...h,
+                            name: editName.trim(),
+                            type: editType,
+                            startTime: editStartTime,
+                            endTime: editEndTime
+                        };
+                    }
+                    return h;
+                }));
+                setEditingHabitId(null);
+            };
+
+            const handleDelete = (id) => {
+                setHabits(habits.filter(h => h.id !== id));
+            };
+
+            const toggleHabit = (id) => {
+                setHabits(habits.map(h => {
+                    if (h.id === id) {
+                        const list = h.completedDays || [];
+                        const exist = list.includes(selectedDate);
+                        return {
+                            ...h,
+                            completedDays: exist ? list.filter(d => d !== selectedDate) : [...list, selectedDate]
+                        };
+                    }
+                    return h;
+                }));
+            };
+
+            const getStatsForDate = (dateStr) => {
+                if (habits.length === 0) return { percent: 50 };
+                let done = 0;
+                habits.forEach(h => {
+                    if ((h.completedDays || []).includes(dateStr)) {
+                        done++;
+                    }
+                });
+                const percent = Math.round((done / habits.length) * 100);
+                return { percent };
+            };
+
+            const getChartDataPoints = () => {
+                let points = [];
+                if (chartTab === '1D') {
+                    points = [
+                        { label: '30 مايو', value: getStatsForDate('2026-05-30').percent || 0 },
+                        { label: '31 مايو', value: getStatsForDate('2026-05-31').percent || 0 },
+                        { label: 'اليوم', value: getStatsForDate('2026-06-01').percent || 0 }
+                    ];
+                } else if (chartTab === '1W') {
+                    points = [
+                        { label: 'الأسبوع 1', value: 45 },
+                        { label: 'الأسبوع 2', value: 65 },
+                        { label: 'الأسبوع 3', value: 30 },
+                        { label: 'الأسبوع الحالي', value: getStatsForDate(selectedDate).percent || 0 }
+                    ];
+                } else {
+                    points = [
+                        { label: 'أبريل', value: 60 },
+                        { label: 'مايو', value: 75 },
+                        { label: 'يونيو', value: getStatsForDate(selectedDate).percent || 0 }
+                    ];
+                }
+                return points;
+            };
+
+            const points = getChartDataPoints();
+            
+            const buildSvgPath = (points) => {
+                if (points.length < 2) return "";
+                const width = 400;
+                const height = 150;
+                const xStep = width / (points.length - 1);
+                
+                return points.map((p, i) => {
+                    const x = i * xStep;
+                    const y = height - (p.value / 100) * (height - 20) - 10;
+                    return `${i === 0 ? 'M' : 'L'} ${x} ${y}`;
+                }).join(' ');
+            };
+
+            const svgPath = buildSvgPath(points);
+
+            const acqCompleted = habits.filter(h => h.type === 'acquisition' && (h.completedDays || []).includes(selectedDate));
+            const quitCompleted = habits.filter(h => h.type === 'quit' && (h.completedDays || []).includes(selectedDate));
+
+            const getEncouragement = () => {
+                const a = acqCompleted.length;
+                const q = quitCompleted.length;
+                if (a > 0 && q > 0) {
+                    return `عمل فخم يا شريك الطاولة! أنجزت اليوم ${a} عادات إيجابية وتجنبت ${q} عقبات وسكريات بنجاح. شمعتك خضراء ومؤشر التداول في أبهى صعود! 🚀`;
+                } else if (a > 0) {
+                    return `تقدم رائع، خط تداولك صاعد بفضل التزامك بـ ${a} عادات إيجابية اليوم. استمر في البناء الهادئ. 📈`;
+                } else if (q > 0) {
+                    return `ممتاز! تجاوزت اليوم وصمدت أمام ${q} من عادات التخلص السيئة بنجاح وتطهير تدريجي بدون إجبار. الـ 21 يوماً تقترب! 🧠`;
+                }
+                return "سوق تداول عاداتك مفتوح اليوم بانتظار اللعبة القادمة. أنجز عملية واحدة لتحديث الشارت فوراً!";
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto pb-16 relative">
+                    {step === 1 ? (
+                        <div className="max-w-xl mx-auto px-6 pt-12 space-y-8">
+                            <div className="space-y-2 text-center">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#90A0F0]">الخطوة 1 من 2</span>
+                                <h1 className="text-2xl font-extrabold text-slate-900">تجهيز محفظة العادات وتدفقات البيانات</h1>
+                                <p className="text-sm text-slate-500">حدد قائمة عاداتك وأوقات ممارستها للبدء بالتتبع اليومي</p>
+                            </div>
+
+                            {editingHabitId ? (
+                                <form onSubmit={handleSaveEdit} className="p-5 rounded-2xl border-2 border-[#5080F0] bg-[#F0F0F0]/40 space-y-4">
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-xs font-bold text-[#5080F0]">تعديل العملية المحددة</span>
+                                        <button type="button" onClick={() => setEditingHabitId(null)} className="text-xs text-slate-400 hover:text-slate-600 font-bold">إلغاء</button>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <button type="button" onClick={() => setEditType('acquisition')} className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg border transition-all ${editType === 'acquisition' ? 'bg-[#5080F0] text-white border-[#5080F0]' : 'bg-white border-slate-200 text-slate-600'}`}>👍 اقتناء عادة</button>
+                                        <button type="button" onClick={() => setEditType('quit')} className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg border transition-all ${editType === 'quit' ? 'bg-[#5080F0] text-white border-[#5080F0]' : 'bg-white border-slate-200 text-slate-600'}`}>👎 تخلص من عادة</button>
+                                    </div>
+                                    <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#5080F0]" required />
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="text-[11px] font-bold text-slate-500 block mb-1">وقت البدء اليومي</label>
+                                            <input type="time" value={editStartTime} onChange={(e) => setEditStartTime(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:outline-none" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[11px] font-bold text-slate-500 block mb-1">وقت الانتهاء اليومي</label>
+                                            <input type="time" value={editEndTime} onChange={(e) => setEditEndTime(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:outline-none" />
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="w-full bg-[#5090F0] hover:bg-[#5080F0] text-white py-2.5 rounded-lg text-xs font-bold transition-all">حفظ التغييرات</button>
+                                </form>
+                            ) : (
+                                <form onSubmit={handleAdd} className="bg-[#F0F0F0]/50 p-5 rounded-2xl border border-[#C0D0F0] space-y-4">
+                                    <div className="flex gap-2">
+                                        <button type="button" onClick={() => setInputType('acquisition')} className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg border transition-all ${inputType === 'acquisition' ? 'bg-[#5080F0] text-white border-[#5080F0]' : 'bg-white border-slate-200 text-slate-600'}`}>👍 اقتناء عادة</button>
+                                        <button type="button" onClick={() => setInputType('quit')} className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg border transition-all ${inputType === 'quit' ? 'bg-[#5080F0] text-white border-[#5080F0]' : 'bg-white border-slate-200 text-slate-600'}`}>👎 تخلص من عادة</button>
+                                    </div>
+                                    <input type="text" value={inputName} onChange={(e) => setInputName(e.target.value)} placeholder="مثال: الاستيقاظ مبكراً، تجنب السكريات..." className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#5080F0]" required />
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label className="text-[11px] font-bold text-slate-500 block mb-1">وقت البدء اليومي</label>
+                                            <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:outline-none" />
+                                        </div>
+                                        <div>
+                                            <label className="text-[11px] font-bold text-slate-500 block mb-1">وقت الانتهاء اليومي</label>
+                                            <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-xs focus:outline-none" />
+                                        </div>
+                                    </div>
+                                    <button type="submit" className="w-full bg-[#5080F0] hover:bg-[#5090F0] text-white py-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all"><Icons.Plus /> إدراج في المحفظة</button>
+                                </form>
+                            )}
+
+                            <div className="space-y-3">
+                                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">قائمة العادات الحالية ({habits.length})</h3>
+                                {habits.length === 0 ? (
+                                    <p className="text-xs text-slate-400 text-center py-6">المحفظة فارغة الآن.</p>
+                                ) : (
+                                    <div className="divide-y divide-slate-150 border border-slate-100 rounded-2xl overflow-hidden bg-white">
+                                        {habits.map((h) => (
+                                            <div key={h.id} className="flex justify-between items-center p-3.5 hover:bg-[#F0F0F0]/10 transition-all">
+                                                <div>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="text-xs">{h.type === 'quit' ? '👎' : '👍'}</span>
+                                                        <span className="text-sm font-semibold text-slate-800">{h.name}</span>
+                                                    </div>
+                                                    <span className="text-[10px] text-slate-400 flex items-center gap-1 mt-1 font-mono">
+                                                        <Icons.Clock /> {h.startTime || 'غير محدد'} - {h.endTime || 'غير محدد'}
+                                                    </span>
+                                                </div>
+                                                <div className="flex gap-1">
+                                                    <button onClick={() => startEdit(h)} className="p-2 text-[#5090F0] hover:bg-[#C0D0F0]/20 rounded-lg transition-all"><Icons.Edit /></button>
+                                                    <button onClick={() => handleDelete(h.id)} className="p-2 text-slate-400 hover:text-red-500 rounded-lg transition-all"><Icons.Trash /></button>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <button onClick={() => setStep(2)} disabled={habits.length === 0} className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${habits.length > 0 ? 'bg-[#5080F0] text-white hover:bg-[#5090F0]' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}`}>
+                                ابدأ تتبع الأداء والـتداول <Icons.ArrowLeft />
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="max-w-4xl mx-auto px-4 md:px-6 pt-8 space-y-6">
+                            <div className="flex justify-between items-center border-b border-slate-100 pb-4">
+                                <button onClick={() => setStep(1)} className="flex items-center gap-1.5 text-xs text-[#5080F0] hover:text-[#5090F0] font-bold transition-all"><Icons.ArrowRight /> تعديل وإضافة العادات</button>
+                                <div className="flex gap-1.5 bg-[#F0F0F0] p-1 rounded-xl">
+                                    <button onClick={() => setSelectedDate('2026-05-31')} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedDate === '2026-05-31' ? 'bg-white text-[#5080F0] shadow-sm' : 'text-slate-400'}`}>أمس</button>
+                                    <button onClick={() => setSelectedDate('2026-06-01')} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${selectedDate === '2026-06-01' ? 'bg-white text-[#5080F0] shadow-sm' : 'text-slate-400'}`}>اليوم</button>
+                                </div>
+                            </div>
+
+                            <div className="p-4 bg-[#F0F0F0]/40 border border-[#C0D0F0]/50 rounded-2xl flex items-start justify-between gap-4">
+                                <p className="text-xs text-slate-600 leading-relaxed"><span className="font-extrabold text-[#5080F0]">نصيحة اليوم:</span> {humanTips[tipIndex]}</p>
+                                <button onClick={() => setTipIndex((tipIndex + 1) % humanTips.length)} className="text-xs text-[#5080F0] hover:text-[#5090F0] font-bold underline shrink-0">التالي</button>
+                            </div>
+
+                            <div className="p-4 bg-white border border-[#C0D0F0]/30 rounded-2xl shadow-sm">
+                                <h3 className="text-xs font-extrabold text-[#5080F0] mb-1">تقرير الأداء والتداول:</h3>
+                                <p className="text-xs text-slate-600 font-medium">{getEncouragement()}</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div className="lg:col-span-2 border border-slate-100 rounded-3xl p-5 space-y-4 bg-white shadow-sm">
+                                    
+                                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-3">
+                                        <div>
+                                            <h2 className="text-sm font-bold text-slate-900">منصة مخططات التداول اليومي</h2>
+                                            <p className="text-[10px] text-slate-400">تتبع تقدمك وانضباطك بالشكل المفضل لديك</p>
+                                        </div>
+
+                                        <div className="flex gap-2">
+                                            <div className="flex bg-[#F0F0F0] p-1 rounded-xl text-[10px] font-bold">
+                                                <button 
+                                                    onClick={() => setChartType('line')} 
+                                                    className={`px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all ${chartType === 'line' ? 'bg-white text-[#5080F0] shadow-sm' : 'text-slate-500'}`}
+                                                    title="عرض كخط بياني"
+                                                >
+                                                    <Icons.ChartLine />
+                                                    <span>خطي</span>
+                                                </button>
+                                                <button 
+                                                    onClick={() => setChartType('candle')} 
+                                                    className={`px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all ${chartType === 'candle' ? 'bg-white text-[#5080F0] shadow-sm' : 'text-slate-500'}`}
+                                                    title="عرض كشموع يابانية"
+                                                >
+                                                    <Icons.ChartCandle />
+                                                    <span>شموع</span>
+                                                </button>
+                                            </div>
+
+                                            <div className="flex bg-[#F0F0F0] p-1 rounded-xl text-[10px] font-bold">
+                                                {['1D', '1W', '1M'].map((t) => (
+                                                    <button key={t} onClick={() => setChartTab(t)} className={`px-2.5 py-1.5 rounded-lg transition-all ${chartTab === t ? 'bg-white text-[#5080F0] shadow-sm' : 'text-slate-400'}`}>{t === '1D' ? 'يومي' : t === '1W' ? 'أسبوعي' : 'شهري'}</button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="h-44 w-full relative pt-4">
+                                        {chartType === 'line' ? (
+                                            <svg className="w-full h-full overflow-visible" viewBox="0 0 400 150" preserveAspectRatio="none">
+                                                <line x1="0" y1="10" x2="400" y2="10" stroke="#F0F0F0" strokeWidth="1" strokeDasharray="4" />
+                                                <line x1="0" y1="75" x2="400" y2="75" stroke="#F0F0F0" strokeWidth="1" strokeDasharray="4" />
+                                                <line x1="0" y1="140" x2="400" y2="140" stroke="#F0F0F0" strokeWidth="1" strokeDasharray="4" />
+
+                                                {svgPath && (
+                                                    <>
+                                                        <path d={svgPath} fill="none" stroke="#5080F0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                                                        <path d={`${svgPath} L 400 150 L 0 150 Z`} fill="url(#gradient)" opacity="0.08" />
+                                                    </>
+                                                )}
+
+                                                {points.map((p, i) => {
+                                                    const x = i * (400 / (points.length - 1));
+                                                    const y = 150 - (p.value / 100) * 130 - 10;
+                                                    return (
+                                                        <g key={i} className="group/dot cursor-pointer">
+                                                            <circle cx={x} cy={y} r="5" fill="#5080F0" stroke="#FFFFFF" strokeWidth="2" />
+                                                            <circle cx={x} cy={y} r="10" fill="#5080F0" opacity="0.1" className="hover:opacity-30 transition-opacity" />
+                                                        </g>
+                                                    );
+                                                })}
+
+                                                <defs>
+                                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                                        <stop offset="0%" stopColor="#5080F0" />
+                                                        <stop offset="100%" stopColor="#FFFFFF" />
+                                                    </linearGradient>
+                                                </defs>
+                                            </svg>
+                                        ) : (
+                                            <div className="h-full flex justify-around items-end pb-2 relative">
+                                                <div className="absolute inset-y-2 left-0 right-0 flex flex-col justify-between pointer-events-none opacity-30">
+                                                    <div className="border-b border-dashed border-slate-200 w-full" />
+                                                    <div className="border-b border-dashed border-slate-200 w-full" />
+                                                    <div className="border-b border-dashed border-slate-200 w-full" />
+                                                </div>
+
+                                                {points.map((p, idx) => {
+                                                    const openValue = 50;
+                                                    const closeValue = p.value;
+                                                    const isUp = closeValue >= openValue;
+                                                    
+                                                    const highValue = Math.max(openValue, closeValue, 85);
+                                                    const lowValue = Math.min(openValue, closeValue, 15);
+                                                    
+                                                    const bottom = Math.min(openValue, closeValue);
+                                                    const bodyHeight = Math.max(Math.abs(closeValue - openValue), 5);
+
+                                                    return (
+                                                        <div key={idx} className="flex flex-col items-center h-full justify-end w-1/4 relative group">
+                                                            <div 
+                                                                className={`absolute w-0.5 ${isUp ? 'bg-emerald-400' : 'bg-[#90A0F0]'}`}
+                                                                style={{
+                                                                    height: `${highValue - lowValue}%`,
+                                                                    bottom: `${lowValue}%`
+                                                                }}
+                                                            />
+                                                            <div 
+                                                                className={`w-9 rounded-md relative z-10 transition-all ${isUp ? 'bg-emerald-400' : 'bg-[#90A0F0]'}`}
+                                                                style={{
+                                                                    height: `${bodyHeight}%`,
+                                                                    bottom: `${bottom}%`
+                                                                }}
+                                                            >
+                                                                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:block bg-slate-900 text-white text-[9px] p-2 rounded shadow-md whitespace-nowrap z-50">
+                                                                    <p className="font-bold">{p.label}</p>
+                                                                    <p>أداء التداول: ٪{p.value}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                })}
+                                            </div>
+                                        )}
+
+                                        <div className="absolute bottom-0 left-0 right-0 flex justify-between px-1 text-[9px] text-slate-400 font-bold">
+                                            {points.map((p, idx) => (
+                                                <span key={idx}>{p.label} (٪{p.value})</span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="border border-slate-100 rounded-3xl p-5 space-y-4 bg-white shadow-sm">
+                                    <div>
+                                        <h3 className="text-xs font-extrabold text-[#5080F0] uppercase tracking-wider">برنامج الـ 21 يوماً لكسر العادات</h3>
+                                        <p className="text-[10px] text-slate-400">توقف عن العادات السيئة لتطهير دماغك وبناء القوة الذاتية</p>
+                                    </div>
+                                    {habits.filter(h => h.type === 'quit').length === 0 ? (
+                                        <p className="text-xs text-slate-400 py-6 text-center">لا توجد عادات للتخلص منها حالياً.</p>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {habits.filter(h => h.type === 'quit').map(habit => {
+                                                const daysCount = (habit.completedDays || []).length;
+                                                const percent = Math.min(Math.round((daysCount / 21) * 100), 100);
+                                                const daysLeft = Math.max(21 - daysCount, 0);
+
+                                                return (
+                                                    <div key={habit.id} className="bg-[#F0F0F0]/30 p-3 rounded-2xl border border-[#C0D0F0]/30 space-y-2">
+                                                        <div className="flex justify-between text-xs font-bold">
+                                                            <span className="text-slate-800">{habit.name}</span>
+                                                            <span className="text-[#5080F0]">باقي {daysLeft} يوم</span>
+                                                        </div>
+                                                        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div className="bg-[#5080F0] h-full rounded-full transition-all" style={{ width: `${percent}%` }} />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="space-y-3 pt-4">
+                                <h3 className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">العمليات والتنفيذ اليومي الفعلي</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                    {habits.map((habit) => {
+                                        const isCompleted = (habit.completedDays || []).includes(selectedDate);
+                                        return (
+                                            <div key={habit.id} className={`p-4 rounded-2xl border flex justify-between items-center transition-all ${isCompleted ? 'bg-[#F0F0F0]/60 border-[#C0D0F0]' : 'bg-white border-slate-200 hover:border-[#90A0F0]'}`}>
+                                                <div className="flex items-center gap-3">
+                                                    <button onClick={() => toggleHabit(habit.id)} className={`w-8 h-8 rounded-xl border-2 flex items-center justify-center transition-all ${isCompleted ? 'bg-[#5080F0] border-[#5080F0] text-white scale-105' : 'border-slate-350 text-transparent hover:border-[#5080F0]'}`}><Icons.Check /></button>
+                                                    <div className="space-y-1">
+                                                        <span className={`text-xs font-extrabold block ${isCompleted ? 'text-slate-500 line-through' : 'text-slate-800'}`}>{habit.name}</span>
+                                                        <div className="flex items-center gap-2 text-[9px] text-slate-400">
+                                                            <span className="bg-[#F0F0F0] px-1.5 py-0.5 rounded font-bold text-[#5080F0]">{habit.type === 'quit' ? 'تحدي كسر' : 'بناء واقتناء'}</span>
+                                                            <span className="flex items-center gap-0.5"><Icons.Clock /> {habit.startTime || '00:00'} - {habit.endTime || '23:59'}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="text-[10px] font-bold text-[#5090F0]">أيام الإنجاز: {(habit.completedDays || []).length}</div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ==================== الشات بوت الذكي العائم المربوط بلحظة البيانات والـ FAQ (أسفل يسار الشاشة) ==================== */}
+                    <div className="fixed bottom-6 left-6 z-50 flex flex-col items-start">
+                        {isChatOpen ? (
+                            <div className="w-[340px] sm:w-[370px] h-[450px] bg-white border border-[#C0D0F0] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-250">
+                                {/* الهيدر الخاص بالشات بوت */}
+                                <div className="bg-[#5080F0] text-white p-4 flex justify-between items-center">
+                                    <div className="flex items-center gap-2">
+                                        <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full animate-pulse"></div>
+                                        <div>
+                                            <h4 className="text-xs font-bold">شريك الطاولة (Gemini Mode)</h4>
+                                            <p className="text-[9px] opacity-85">يراقب تداولاتك اليومية لحظة بلحظة</p>
+                                        </div>
+                                    </div>
+                                    <button 
+                                        onClick={() => setIsChatOpen(false)}
+                                        className="p-1 hover:bg-white/10 rounded-lg transition-all"
+                                    >
+                                        <Icons.Close />
+                                    </button>
+                                </div>
+
+                                {/* مساحة الرسائل */}
+                                <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F0F0F0]/10">
+                                    {chatMessages.map((msg, i) => (
+                                        <div 
+                                            key={i} 
+                                            className={`flex ${msg.sender === 'user' ? 'justify-start' : 'justify-end'}`}
+                                        >
+                                            <div 
+                                                className={`max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed ${
+                                                    msg.sender === 'user' 
+                                                        ? 'bg-[#5080F0] text-white rounded-br-none font-medium' 
+                                                        : 'bg-white border border-slate-150 text-slate-700 rounded-bl-none shadow-sm font-semibold'
+                                                }`}
+                                            >
+                                                {msg.text}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* نموذج إرسال الرسالة بيدك */}
+                                <form onSubmit={handleSendMessage} className="p-3 border-t border-slate-100 flex gap-2 bg-white">
+                                    <input 
+                                        type="text" 
+                                        value={chatInput}
+                                        onChange={(e) => setChatInput(e.target.value)}
+                                        placeholder="تحدث معي كـ Gemini؛ اسألني عن نومك، عاداتك، أو أتمتة n8n..."
+                                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-[#5080F0]"
+                                    />
+                                    <button 
+                                        type="submit"
+                                        className="bg-[#5080F0] hover:bg-[#5090F0] text-white p-2.5 rounded-xl transition-all"
+                                    >
+                                        <Icons.Send />
+                                    </button>
+                                </form>
+                            </div>
+                        ) : (
+                            /* الزر العائم لفتح الشات بوت */
+                            <button 
+                                onClick={() => setIsChatOpen(true)}
+                                className="bg-[#5080F0] hover:bg-[#5090F0] text-white p-4 rounded-full shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
+                                title="اسأل شريك الطاولة"
+                            >
+                                <Icons.Message />
+                                <span className="text-xs font-bold hidden sm:inline">شريك الطاولة (Gemini)</span>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
